@@ -268,7 +268,7 @@ ros2 run mm_task_planner web_dashboard --port 8080
 ## 6) 설정 파일 지도
 
 | 파일 | 정하는 것 | 바꿀 때 함께 봐야 하는 곳 |
-| --- | --- | --- |
+| -- | ----- | -- |
 | `mm_description/urdf/*.xacro` | 링크·조인트·센서 프레임, 로봇 치수 | `mjcf/mobile_manipulator.xml`의 같은 값 |
 | `mm_description/mjcf/mobile_manipulator.xml` | 질량, 액추에이터 게인, 카메라·라이다 센서 | URDF 조인트 이름과 한계 |
 | `mm_description/mjcf/warehouse_scene.xml` | 창고 벽, 작업대, 상자, 장애물 | `mm_navigation/maps/warehouse_map.*` |
