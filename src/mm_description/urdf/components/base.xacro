@@ -1,0 +1,100 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="box_inertia" params="mass x y z">
+    <inertial>
+      <mass value="${mass}"/>
+      <inertia ixx="${mass * (y * y + z * z) / 12.0}" ixy="0.0" ixz="0.0"
+               iyy="${mass * (x * x + z * z) / 12.0}" iyz="0.0"
+               izz="${mass * (x * x + y * y) / 12.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="cylinder_inertia" params="mass radius length">
+    <inertial>
+      <mass value="${mass}"/>
+      <inertia ixx="${mass * (3.0 * radius * radius + length * length) / 12.0}" ixy="0.0" ixz="0.0"
+               iyy="${mass * (3.0 * radius * radius + length * length) / 12.0}" iyz="0.0"
+               izz="${mass * radius * radius / 2.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- The base is moved kinematically by BaseVelocityPlugin, so the wheels have no joint of
+       their own in the MJCF model and are declared here as fixed links. Keeping them fixed
+       also keeps the TF tree complete: no wheel joint state is published, so a revolute
+       wheel joint would show up in RViz without a transform. -->
+  <xacro:macro name="mm_wheel" params="name x y">
+    <link name="${name}">
+      <xacro:cylinder_inertia mass="0.8" radius="${wheel_radius}" length="${wheel_width}"/>
+      <visual>
+        <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="mm_graphite"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}"/>
+      <origin xyz="${x} ${y} -0.03" rpy="0 0 0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="mm_base">
+
+    <!-- Chassis. Its origin sits at the centre of the aluminium frame. -->
+    <link name="base_link">
+      <xacro:box_inertia mass="18.0" x="${base_length}" y="${base_width}" z="${base_height}"/>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="${base_length} ${base_width} ${base_height}"/>
+        </geometry>
+        <material name="mm_navy"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="${base_length} ${base_width} ${base_height}"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <xacro:mm_wheel name="wheel_front_left" x="0.15" y="0.19"/>
+    <xacro:mm_wheel name="wheel_front_right" x="0.15" y="-0.19"/>
+    <xacro:mm_wheel name="wheel_rear_left" x="-0.15" y="0.19"/>
+    <xacro:mm_wheel name="wheel_rear_right" x="-0.15" y="-0.19"/>
+
+    <!-- Column that lifts the arm above the chassis. -->
+    <link name="torso_link">
+      <xacro:box_inertia mass="5.0" x="${torso_size}" y="${torso_size}" z="${torso_height}"/>
+      <visual>
+        <origin xyz="0 0 ${torso_height / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${torso_size} ${torso_size} ${torso_height}"/>
+        </geometry>
+        <material name="mm_steel"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${torso_height / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${torso_size} ${torso_size} ${torso_height}"/>
+        </geometry>
+      </collision>
+    </link>
+    <joint name="torso_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="torso_link"/>
+      <origin xyz="0 0 ${arm_mount_z}" rpy="0 0 0"/>
+    </joint>
+
+  </xacro:macro>
+
+</robot>

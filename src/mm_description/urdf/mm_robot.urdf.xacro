@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  mm_robot: wheeled mobile manipulator
+
+  Frame conventions:
+  * The URDF root link is base_link. Odometry (odom -> base_link) is published by the
+    simulation bridge, not by this file, so the TF tree stays single-rooted:
+    map -> odom -> base_link -> {torso, arm, sensors}.
+  * Body axes follow REP-103: x forward, y left, z up.
+  * The MuJoCo model in mjcf/mobile_manipulator.xml uses the same body names and the same
+    joint names, so ros2_control can map every joint without renaming.
+
+  Arguments:
+  * headless: passed to the MuJoCo hardware interface, hides the Simulate window
+  * mujoco_scene: MJCF scene that the hardware interface loads
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="mm_robot">
+
+  <xacro:arg name="headless" default="false"/>
+  <xacro:arg name="mujoco_scene" default="$(find mm_description)/mjcf/warehouse_scene.xml"/>
+
+  <xacro:include filename="common/materials.xacro"/>
+  <xacro:include filename="components/base.xacro"/>
+  <xacro:include filename="components/arm.xacro"/>
+  <xacro:include filename="components/gripper.xacro"/>
+  <xacro:include filename="components/sensors.xacro"/>
+  <xacro:include filename="mm_robot.ros2_control.xacro"/>
+
+  <!-- Shared dimensions in metres / radians -->
+  <xacro:property name="base_length" value="0.45"/>
+  <xacro:property name="base_width" value="0.40"/>
+  <xacro:property name="base_height" value="0.16"/>
+  <xacro:property name="wheel_radius" value="0.08"/>
+  <xacro:property name="wheel_width" value="0.03"/>
+
+  <xacro:property name="torso_height" value="0.30"/>
+  <xacro:property name="torso_size" value="0.16"/>
+
+  <xacro:property name="link1_length" value="0.09"/>
+  <xacro:property name="link2_length" value="0.28"/>
+  <xacro:property name="link3_length" value="0.24"/>
+  <xacro:property name="link4_length" value="0.09"/>
+  <xacro:property name="link5_length" value="0.07"/>
+  <xacro:property name="link6_length" value="0.05"/>
+
+  <xacro:property name="finger_opening" value="0.035"/>
+  <xacro:property name="finger_length" value="0.09"/>
+  <xacro:property name="finger_thickness" value="0.012"/>
+
+  <!-- Pose of the arm attachment point on top of the torso, in base_link -->
+  <xacro:property name="arm_mount_z" value="0.08"/>
+  <xacro:property name="camera_pitch" value="0.349066"/>
+
+  <xacro:mm_base/>
+  <xacro:mm_arm/>
+  <xacro:mm_gripper/>
+  <xacro:mm_sensors/>
+  <xacro:mm_ros2_control headless="$(arg headless)" mujoco_scene="$(arg mujoco_scene)"/>
+
+</robot>

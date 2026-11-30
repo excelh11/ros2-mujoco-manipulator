@@ -1,0 +1,35 @@
+# Named poses used by the task nodes.
+#
+# The coordinates are in the map frame of the warehouse scene. pickup_standoff and
+# drop_standoff put the base about 0.6 m in front of the table, which is inside the workspace of
+# the arm, and far enough away that the chassis does not touch the table.
+locations:
+  home:
+    x: 0.60
+    y: 0.00
+    yaw: 0.00
+  pickup_standoff:
+    x: 1.78
+    y: -1.66
+    yaw: 0.00
+  drop_standoff:
+    x: 1.78
+    y: 1.60
+    yaw: 0.00
+  corridor:
+    x: 3.60
+    y: -0.60
+    yaw: 1.57
+  charging_area:
+    x: 6.60
+    y: 2.80
+    yaw: 3.14
+
+# Grasp targets relative to base_link when the robot stands at pickup_standoff. The box centre
+# is 0.6 m ahead and 0.66 m above the floor, and the gripper arrives from above with its tool z
+# axis pointing down.
+grasp:
+  approach_height: 0.18
+  descend_step: 0.02
+  target_z: 0.72
+  max_xy_offset: 0.16

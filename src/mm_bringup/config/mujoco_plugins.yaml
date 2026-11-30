@@ -1,0 +1,52 @@
+# MuJoCo plugin configuration.
+#
+# Every entry under mujoco_plugins is loaded by the modified ros2_control_node of
+# mujoco_ros2_control. The keys are the plugin instance names, and type is the pluginlib class.
+# The wildcard node name keeps the same parameters for ros2_control_node and for any renamed
+# instance of it.
+/**:
+  ros__parameters:
+    mujoco_plugins:
+
+      # Kinematic drive of the floating base. Writing the planar velocity into the free joint
+      # every physics step keeps navigation deterministic, at the cost of ignoring contacts on
+      # the driven axes. See the note in the README before expecting the base to be stopped by
+      # a wall.
+      base_velocity_plugin:
+        type: "mujoco_ros2_control_plugins/BaseVelocityPlugin"
+        body: base_link
+        cmd_vel_topic: /cmd_vel
+        max_linear_velocity: 0.6
+        max_yaw_rate: 1.2
+        cmd_timeout: 0.5
+
+      # RGB-D images of the camera element in the MJCF. frame_name is the ROS optical frame that
+      # the URDF already defines, so the images line up with the TF tree.
+      camera_plugin:
+        type: "mujoco_ros2_control_plugins/CameraPlugin"
+        camera_publish_rate: 15.0
+        camera:
+          frame_name: camera_color_optical_frame
+          info_topic: /camera/color/camera_info
+          image_topic: /camera/color/image_raw
+          depth_topic: /camera/depth/image_raw
+
+      # The lidar sensor comes from the mujoco.plugin.lidar extension in the MJCF, so this
+      # plugin only converts its range data into a LaserScan message.
+      lidar_plugin:
+        type: "mujoco_ros2_control_plugins/Mujoco3dLidarPlugin"
+        lidar_2d:
+          frame_name: lidar_sensor_frame
+          topic: /scan
+
+      # Ground-truth poses and twists of the loose boxes. The task planner can use this as a
+      # detector that needs no calibration, which is handy while tuning the grasp pipeline.
+      free_joint_state_publisher:
+        type: "mujoco_ros2_control_plugins/FreeJointStatePublisherPlugin"
+        frame_id: ""
+        body_names:
+          - box_1
+          - box_2
+          - box_3
+        topic: /free_joint_states
+        publish_rate: 30.0

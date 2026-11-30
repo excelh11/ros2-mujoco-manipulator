@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="mm_sensors">
+
+    <!-- 2D lidar in front of the torso column. The scan plane is the xy plane of
+         lidar_sensor_frame, and the MJCF model carries a site with the same name so the
+         lidar extension and the TF tree describe exactly the same pose. -->
+    <link name="lidar_link">
+      <xacro:box_inertia mass="0.25" x="0.07" y="0.07" z="0.05"/>
+      <visual>
+        <origin xyz="0 0 0.025" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.035" length="0.05"/>
+        </geometry>
+        <material name="mm_graphite"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0.025" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.035" length="0.05"/>
+        </geometry>
+      </collision>
+    </link>
+    <joint name="lidar_joint" type="fixed">
+      <parent link="torso_link"/>
+      <child link="lidar_link"/>
+      <origin xyz="0.09 0 0.20" rpy="0 0 0"/>
+    </joint>
+
+    <link name="lidar_sensor_frame"/>
+    <joint name="lidar_sensor_joint" type="fixed">
+      <parent link="lidar_link"/>
+      <child link="lidar_sensor_frame"/>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+    </joint>
+
+    <!-- RGB-D camera on the front of the torso column, tilted down by camera_pitch. -->
+    <link name="camera_link">
+      <xacro:box_inertia mass="0.2" x="0.06" y="0.08" z="0.04"/>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.06 0.08 0.04"/>
+        </geometry>
+        <material name="mm_graphite"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.06 0.08 0.04"/>
+        </geometry>
+      </collision>
+    </link>
+    <joint name="camera_joint" type="fixed">
+      <parent link="torso_link"/>
+      <child link="camera_link"/>
+      <origin xyz="0.10 0 0.24" rpy="0 ${camera_pitch} 0"/>
+    </joint>
+
+    <!-- Optical frame of the camera: x right, y down, z along the viewing direction. This is
+         the usual -90 degree roll and yaw applied to camera_link, which already carries the
+         downward tilt. The MuJoCo camera in the MJCF looks along -z of its own frame with +y
+         pointing up, so the quaternion stored there is this same rotation expressed for that
+         convention. -->
+    <link name="camera_color_optical_frame"/>
+    <joint name="camera_optical_joint" type="fixed">
+      <parent link="camera_link"/>
+      <child link="camera_color_optical_frame"/>
+      <origin xyz="0 0 0" rpy="-1.570796 0 -1.570796"/>
+    </joint>
+
+  </xacro:macro>
+
+</robot>

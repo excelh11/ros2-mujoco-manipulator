@@ -1,0 +1,16 @@
+# Inverse kinematics solver for each planning group.
+#
+# The arm has six revolute joints, so the default KDL plugin can solve a full 6D pose. The
+# search resolution and the timeout are the values the MoveIt setup produces, and they are a
+# reasonable starting point for an arm of this size.
+arm:
+  kinematics_solver: kdl_kinematics_plugin/KDLKinematicsPlugin
+  kinematics_solver_search_resolution: 0.005
+  kinematics_solver_timeout: 0.05
+  kinematics_solver_attempts: 3
+
+gripper:
+  kinematics_solver: kdl_kinematics_plugin/KDLKinematicsPlugin
+  kinematics_solver_search_resolution: 0.005
+  kinematics_solver_timeout: 0.05
+  kinematics_solver_attempts: 3

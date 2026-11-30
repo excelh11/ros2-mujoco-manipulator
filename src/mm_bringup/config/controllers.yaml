@@ -1,0 +1,78 @@
+# Controller configuration for the MuJoCo simulation.
+#
+# The controller manager reads <controller_name>.type from its own parameter block, and each
+# controller reads its own settings from the block with the same name.
+controller_manager:
+  ros__parameters:
+    update_rate: 200
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+    gripper_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+joint_state_broadcaster:
+  ros__parameters:
+    use_local_topics: false
+
+arm_controller:
+  ros__parameters:
+    joints:
+      - arm_joint_1
+      - arm_joint_2
+      - arm_joint_3
+      - arm_joint_4
+      - arm_joint_5
+      - arm_joint_6
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    allow_partial_joints_goal: false
+    allow_nonzero_velocity_at_trajectory_end: true
+    constraints:
+      stopped_velocity_tolerance: 0.05
+      goal_time: 0.0
+      arm_joint_1:
+        trajectory: 0.30
+        goal: 0.05
+      arm_joint_2:
+        trajectory: 0.30
+        goal: 0.05
+      arm_joint_3:
+        trajectory: 0.30
+        goal: 0.05
+      arm_joint_4:
+        trajectory: 0.30
+        goal: 0.05
+      arm_joint_5:
+        trajectory: 0.30
+        goal: 0.05
+      arm_joint_6:
+        trajectory: 0.30
+        goal: 0.05
+
+# The right finger follows the left one through the mimic and equality constraints, so the
+# controller only ever commands the left finger.
+gripper_controller:
+  ros__parameters:
+    joints:
+      - gripper_left_finger_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    allow_partial_joints_goal: false
+    allow_nonzero_velocity_at_trajectory_end: true
+    constraints:
+      stopped_velocity_tolerance: 0.01
+      goal_time: 0.0
+      gripper_left_finger_joint:
+        trajectory: 0.02
+        goal: 0.005

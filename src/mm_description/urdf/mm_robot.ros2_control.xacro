@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ros2_control description consumed by muijoco_ros2_control's ros2_control_node.
+
+       * The hardware plugin is mujoco_ros2_control/MujocoSystemInterface.
+       * mujoco_model points at an MJCF scene, not at a URDF: MuJoCo reads the physics model
+         from there, and this file only tells ros2_control which joints and interfaces exist.
+       * odom_free_joint_name names the MJCF free joint of the base. The hardware interface
+         publishes its pose as nav_msgs/Odometry on odom_topic, which the odometry TF
+         broadcaster in mm_bringup turns into the odom -> base_link transform.
+  -->
+  <xacro:macro name="mm_ros2_control" params="headless mujoco_scene">
+
+    <ros2_control name="MujocoSystem" type="system">
+      <hardware>
+        <plugin>mujoco_ros2_control/MujocoSystemInterface</plugin>
+        <param name="mujoco_model">${mujoco_scene}</param>
+        <param name="headless">${headless}</param>
+        <param name="sim_speed_factor">1.0</param>
+        <param name="odom_free_joint_name">floating_base_joint</param>
+        <param name="odom_topic">/odom</param>
+      </hardware>
+
+      <xacro:macro name="mm_position_joint" params="name initial">
+        <joint name="${name}">
+          <command_interface name="position"/>
+          <state_interface name="position">
+            <param name="initial_value">${initial}</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+      </xacro:macro>
+
+      <xacro:mm_position_joint name="arm_joint_1" initial="0.0"/>
+      <xacro:mm_position_joint name="arm_joint_2" initial="0.0"/>
+      <xacro:mm_position_joint name="arm_joint_3" initial="0.0"/>
+      <xacro:mm_position_joint name="arm_joint_4" initial="0.0"/>
+      <xacro:mm_position_joint name="arm_joint_5" initial="0.0"/>
+      <xacro:mm_position_joint name="arm_joint_6" initial="0.0"/>
+
+      <!-- Only the left finger is actuated. The right finger follows it through the mimic
+           coupling in the URDF and through the equality constraint in the MJCF, so it needs
+           state but no command interface. -->
+      <joint name="gripper_left_finger_joint">
+        <command_interface name="position"/>
+        <state_interface name="position">
+          <param name="initial_value">0.0</param>
+        </state_interface>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
+      </joint>
+      <joint name="gripper_right_finger_joint">
+        <state_interface name="position">
+          <param name="initial_value">0.0</param>
+        </state_interface>
+        <state_interface name="velocity"/>
+      </joint>
+
+    </ros2_control>
+
+  </xacro:macro>
+
+</robot>

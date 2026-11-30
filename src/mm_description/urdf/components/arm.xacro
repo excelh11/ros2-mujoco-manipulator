@@ -1,0 +1,78 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="mm_arm_joint" params="index parent child xyz axis lower upper effort velocity length radius">
+    <link name="${child}">
+      <xacro:cylinder_inertia mass="1.6" radius="${radius}" length="${length}"/>
+      <visual>
+        <origin xyz="0 0 ${length / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${radius}" length="${length}"/>
+        </geometry>
+        <material name="mm_navy"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${length / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${radius}" length="${length}"/>
+        </geometry>
+      </collision>
+    </link>
+    <joint name="arm_joint_${index}" type="revolute">
+      <parent link="${parent}"/>
+      <child link="${child}"/>
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <axis xyz="${axis}"/>
+      <limit lower="${lower}" upper="${upper}" effort="${effort}" velocity="${velocity}"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="mm_arm">
+
+    <!-- The arm is attached to the top plate of the torso. Every arm joint is revolute and
+         every arm link is a plain cylinder, which keeps the inertia model simple while the
+         kinematic chain stays a clean 6R arm. -->
+    <xacro:property name="arm_root_z" value="${torso_height}"/>
+
+    <xacro:mm_arm_joint index="1" parent="torso_link" child="arm_link_1"
+                        xyz="0 0 ${arm_root_z}" axis="0 0 1"
+                        lower="-2.967" upper="2.967" effort="40.0" velocity="1.5"
+                        length="${link1_length}" radius="0.055"/>
+
+    <xacro:mm_arm_joint index="2" parent="arm_link_1" child="arm_link_2"
+                        xyz="0 0 ${link1_length}" axis="0 1 0"
+                        lower="-1.9" upper="1.9" effort="40.0" velocity="1.5"
+                        length="${link2_length}" radius="0.045"/>
+
+    <xacro:mm_arm_joint index="3" parent="arm_link_2" child="arm_link_3"
+                        xyz="0 0 ${link2_length}" axis="0 1 0"
+                        lower="-2.6" upper="2.6" effort="25.0" velocity="1.8"
+                        length="${link3_length}" radius="0.040"/>
+
+    <xacro:mm_arm_joint index="4" parent="arm_link_3" child="arm_link_4"
+                        xyz="0 0 ${link3_length}" axis="0 0 1"
+                        lower="-3.054" upper="3.054" effort="12.0" velocity="2.5"
+                        length="${link4_length}" radius="0.032"/>
+
+    <xacro:mm_arm_joint index="5" parent="arm_link_4" child="arm_link_5"
+                        xyz="0 0 ${link4_length}" axis="0 1 0"
+                        lower="-2.2" upper="2.2" effort="10.0" velocity="2.5"
+                        length="${link5_length}" radius="0.030"/>
+
+    <xacro:mm_arm_joint index="6" parent="arm_link_5" child="arm_link_6"
+                        xyz="0 0 ${link5_length}" axis="0 0 1"
+                        lower="-3.054" upper="3.054" effort="6.0" velocity="3.0"
+                        length="${link6_length}" radius="0.028"/>
+
+    <!-- Tool centre point. The approach direction of the gripper is +z of this frame, so a
+         pose expressed in tool0 can be sent to MoveIt without extra rotations. -->
+    <link name="tool0"/>
+    <joint name="tool0_joint" type="fixed">
+      <parent link="arm_link_6"/>
+      <child link="tool0"/>
+      <origin xyz="0 0 ${link6_length}" rpy="0 0 0"/>
+    </joint>
+
+  </xacro:macro>
+
+</robot>

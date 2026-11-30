@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="mm_gripper">
+
+    <!-- Parallel jaw gripper. The left finger carries the actuator; the right finger is a
+         mimic joint with multiplier -1, so both fingers always move symmetrically. The MJCF
+         model reproduces the same coupling with an equality constraint on the two slides. -->
+    <link name="gripper_base_link">
+      <xacro:box_inertia mass="0.6" x="0.10" y="0.09" z="0.03"/>
+      <visual>
+        <origin xyz="0 0 0.015" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.10 0.09 0.03"/>
+        </geometry>
+        <material name="mm_orange"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0.015" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.10 0.09 0.03"/>
+        </geometry>
+      </collision>
+    </link>
+    <joint name="gripper_base_joint" type="fixed">
+      <parent link="tool0"/>
+      <child link="gripper_base_link"/>
+      <origin xyz="0 0 0.01" rpy="0 0 0"/>
+    </joint>
+
+    <link name="gripper_left_finger_link">
+      <xacro:box_inertia mass="0.08" x="0.018" y="${finger_thickness}" z="${finger_length}"/>
+      <visual>
+        <origin xyz="0 0 ${finger_length / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.018 ${finger_thickness} ${finger_length}"/>
+        </geometry>
+        <material name="mm_steel"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${finger_length / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.018 ${finger_thickness} ${finger_length}"/>
+        </geometry>
+      </collision>
+    </link>
+    <joint name="gripper_left_finger_joint" type="prismatic">
+      <parent link="gripper_base_link"/>
+      <child link="gripper_left_finger_link"/>
+      <origin xyz="0 0.045 0.03" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="0.0" upper="${finger_opening}" effort="20.0" velocity="0.1"/>
+    </joint>
+
+    <link name="gripper_right_finger_link">
+      <xacro:box_inertia mass="0.08" x="0.018" y="${finger_thickness}" z="${finger_length}"/>
+      <visual>
+        <origin xyz="0 0 ${finger_length / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.018 ${finger_thickness} ${finger_length}"/>
+        </geometry>
+        <material name="mm_steel"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${finger_length / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.018 ${finger_thickness} ${finger_length}"/>
+        </geometry>
+      </collision>
+    </link>
+    <joint name="gripper_right_finger_joint" type="prismatic">
+      <parent link="gripper_base_link"/>
+      <child link="gripper_right_finger_link"/>
+      <origin xyz="0 -0.045 0.03" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="-${finger_opening}" upper="0.0" effort="20.0" velocity="0.1"/>
+      <mimic joint="gripper_left_finger_joint" multiplier="-1.0" offset="0.0"/>
+    </joint>
+
+  </xacro:macro>
+
+</robot>
